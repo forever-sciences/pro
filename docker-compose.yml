@@ -1,0 +1,21 @@
+services:
+  pulse:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /app/data
+      COLLECT_API_KEY: ${COLLECT_API_KEY:-}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+    volumes:
+      - pulse-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health',{headers:process.env.ADMIN_API_KEY?{'x-admin-key':process.env.ADMIN_API_KEY}:{}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  pulse-data:
